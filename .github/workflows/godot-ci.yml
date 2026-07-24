@@ -1,0 +1,27 @@
+name: Godot CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.4.1
+        run: |
+          curl --fail --location --retry 3 "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.4.1" -o godot.zip
+          unzip -q godot.zip -d .godot-bin
+          mv .godot-bin/Godot_v4.4.1-stable_linux.x86_64 .godot-bin/godot
+          chmod +x .godot-bin/godot
+      - name: Parse project
+        run: .godot-bin/godot --headless --path . --editor --quit-after 5
+      - name: Run tests
+        run: .godot-bin/godot --headless --path . --script res://tests/test_runner.gd
